@@ -4,12 +4,12 @@ require __DIR__ . '/partials/route-guard.php';
 $palette = ['#148278', '#22a35a', '#718096', '#8b45e8', '#e32636', '#83c719', '#15a7dc', '#ff873b', '#3267ee', '#ed2772'];
 $courseColors = [];
 $courseCredits = [];
-foreach ($courses as $index => $course) {
+foreach ($courses ?? [] as $index => $course) {
     $courseColors[$course['name']] = $palette[$index % count($palette)];
     $courseCredits[$course['name']] = (int) $course['sks'];
 }
 $itemsForJs = [];
-foreach ($todoItems as $todo) {
+foreach ($todoItems ?? [] as $todo) {
     $itemsForJs[] = [
         'id' => (int) $todo['id'],
         'type' => ucfirst($todo['type']),
@@ -33,7 +33,7 @@ foreach ($todoItems as $todo) {
 </div>
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
     <section class="lg:col-span-7 bg-white rounded-2xl border border-[#E7E6F4] p-6">
-        <h2 id="list-card-title" class="text-[15px] font-bold text-[#1E1B3A]">Tasks</h2>
+        <h2 id="list-card-title" class="font-semibold text-[#312e81] text-md">Tasks</h2>
         <p id="list-card-subtitle" class="hidden mt-0.5 text-xs text-[#7C7998]">Aktivitas belajar mandiri, dikelompokkan per mata kuliah.</p>
         <div id="tasks-subtabs" class="mt-3 flex flex-wrap gap-2">
             <button type="button" id="subtab-matkul" onclick="switchSubTab('matkul')" class="rounded-lg bg-[#EFEFFB] px-3.5 py-1.5 text-xs font-semibold text-[#39308E]">Berdasarkan Mata Kuliah</button>
@@ -42,34 +42,34 @@ foreach ($todoItems as $todo) {
         <div id="todo-groups-container" class="mt-5 space-y-5"></div>
     </section>
     <section class="lg:col-span-5 bg-white rounded-2xl border border-[#E7E6F4] p-6">
-        <h2 id="form-card-title" class="text-[15px] font-bold text-[#1E1B3A]">Tambah tugas</h2>
-        <form action="index.php" method="post" class="mt-4 space-y-4">
+        <h2 id="form-card-title" class="font-semibold text-[#312e81] text-md">Tambah tugas</h2>
+        <form action="index.php" method="post" class="mt-1">
             <?php csrf_field(); ?>
             <input type="hidden" name="action" value="create_todo">
             <input type="hidden" name="return_page" value="todo-list">
-            <label for="todo-title" class="block text-xs font-bold text-[#2D2A4A]">Judul agenda (nama tugas atau aktivitas)</label>
-            <input id="todo-title" type="text" name="title" placeholder="Contoh: Laporan praktikum" required class="w-full rounded-[10px] border border-[#D4D2EA] px-3.5 py-2.5 text-[13px]">
-            <label for="todo-matkul" class="block text-xs font-bold text-[#2D2A4A]">Mata kuliah</label>
-            <select id="todo-matkul" name="course_name" class="w-full rounded-[10px] border border-[#D4D2EA] px-3.5 py-2.5 text-[13px]">
-                <?php foreach ($courses as $course): ?><option value="<?= e($course['name']) ?>"><?= e($course['name']) ?></option><?php endforeach; ?>
+            <label for="todo-title" class="block text-xs font-semibold text-dark">Judul agenda (nama tugas atau aktivitas)</label>
+            <input id="todo-title" type="text" name="title" placeholder="Contoh: Laporan praktikum" required class="mt-2 w-full rounded-[10px] border border-[#D4D2EA] px-3.5 py-2.5 text-[13px]">
+            <label for="todo-matkul" class="block text-xs font-semibold text-dark mt-3">Mata kuliah</label>
+            <select id="todo-matkul" name="course_name" class="mt-1 w-full rounded-[10px] border border-[#D4D2EA] px-3.5 py-2.5 text-[13px]">
+                <?php foreach ($courses ?? [] as $course): ?><option value="<?= e($course['name']) ?>"><?= e($course['name']) ?></option><?php endforeach; ?>
             </select>
-            <p class="text-[11px] text-[#8E8CA8]">Daftar dari FRS. Mata kuliah baru bisa diubah di Pengaturan.</p>
-            <label for="todo-deadline" class="block text-xs font-bold text-[#2D2A4A]">Tanggal / deadline</label>
-            <input id="todo-deadline" type="date" name="deadline" value="<?= e(date('Y-m-d')) ?>" class="w-full rounded-[10px] border border-[#D4D2EA] px-3.5 py-2.5 text-[13px]">
+            <p class="text-xs text-gray mt-1">Daftar dari FRS. Mata kuliah baru bisa diubah di Pengaturan.</p>
+            <label for="todo-deadline" class="block text-xs font-semibold text-dark" style="margin-top: 0.75rem;">Tanggal / deadline</label>
+            <input id="todo-deadline" type="date" name="deadline" value="<?= e(date('Y-m-d')) ?>" class="mt-1 w-full rounded-[10px] border border-[#D4D2EA] px-3.5 py-2.5 text-[13px]">
             <div>
-                <span class="mb-1.5 block text-xs font-bold text-[#2D2A4A]">Jenis aktivitas</span>
+                <span class="mb-1.5 mt-3 block text-xs font-semibold text-dark">Jenis aktivitas</span>
                 <input type="hidden" id="input-jenis" name="type" value="task">
-                <div class="flex gap-2">
-                    <button type="button" id="btn-jenis-tasks" onclick="selectFormJenis('Tasks')" class="rounded-lg bg-[#39308E] px-4 py-1.5 text-xs font-semibold text-white">Tasks</button>
-                    <button type="button" id="btn-jenis-study" onclick="selectFormJenis('Study')" class="rounded-lg bg-[#EFEFFB] px-4 py-1.5 text-xs font-semibold text-[#39308E]">Study</button>
+                <div class="gap-2">
+                    <button type="button" id="btn-jenis-tasks" onclick="selectFormJenis('Tasks')" class="rounded-lg bg-[#39308E] px-3 py-2 text-xs font-semibold text-white">Tasks</button>
+                    <button type="button" id="btn-jenis-study" onclick="selectFormJenis('Study')" class="rounded-lg bg-[#EFEFFB] px-3 py-2 text-xs font-semibold text-[#39308E]">Study</button>
                 </div>
             </div>
-            <div id="form-prioritas-wrapper">
-                <span class="mb-1.5 block text-xs font-bold text-[#2D2A4A]">Prioritas</span>
+            <div id="form-prioritas-wrapper" class="mb-4">
+                <span class="mb-1.5 mt-3 block text-xs font-semibold text-dark">Prioritas</span>
                 <input type="hidden" id="input-prioritas" name="priority" value="Sedang">
-                <div class="flex gap-2">
+                <div class="">
                     <?php foreach (['Tinggi', 'Sedang', 'Rendah'] as $priority): ?>
-                        <button type="button" data-prio="<?= e($priority) ?>" onclick="selectFormPrioritas('<?= e($priority) ?>')" class="prio-btn rounded-lg px-3.5 py-1.5 text-xs font-semibold <?= $priority === 'Sedang' ? 'bg-[#39308E] text-white' : 'bg-[#EFEFFB] text-[#39308E]' ?>"><?= e($priority) ?></button>
+                        <button type="button" data-prio="<?= e($priority) ?>" onclick="selectFormPrioritas('<?= e($priority) ?>')" class="prio-btn rounded-lg px-2 py-2 text-xs font-semibold <?= $priority === 'Sedang' ? 'bg-[#39308E] text-white' : 'bg-[#EFEFFB] text-[#39308E]' ?>"><?= e($priority) ?></button>
                     <?php endforeach; ?>
                 </div>
             </div>
@@ -107,9 +107,9 @@ function sortTaskItems(items) {
     });
 }
 function badgeHtml(item) {
-    if (item.done) return '<span class="rounded-full border border-[#BBF7D0] bg-[#F0FDF4] px-2.5 py-0.5 text-[11px] font-semibold text-[#15803D]">Selesai</span>';
-    if (item.type === 'Study') return '<span class="rounded-full border border-[#E0E7FF] bg-[#EEF2FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#4338CA]">Study</span>';
-    return `<span class="rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-0.5 text-[11px] font-semibold text-[#D97706]">${escapeHtml(item.priority || 'Sedang')}</span>`;
+    if (item.done) return '<span class="rounded-full border border-[#BBF7D0] bg-[#F0FDF4] px-2.5 py-0.5 text-xs font-semibold text-[#15803D]">Selesai</span>';
+    if (item.type === 'Study') return '<span class="rounded-full border border-[#E0E7FF] bg-[#EEF2FF] px-2.5 py-0.5 text-xs font-semibold text-[#4338CA]">Study</span>';
+    return `<span class="rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-0.5 text-xs font-semibold text-[#D97706]">${escapeHtml(item.priority || 'Sedang')}</span>`;
 }
 function renderTodoItem(item, showCourse) {
     const dotColor = escapeHtml(matkulColors[item.matkul] || '#39308E');
@@ -127,7 +127,7 @@ function renderTodoItem(item, showCourse) {
             </form>
             <div class="min-w-0">
                 <p class="truncate text-[13px] font-semibold ${item.done ? 'line-through text-[#8E8CA8]' : 'text-[#1E1B3A]'}">${escapeHtml(item.title)}</p>
-                <p class="mt-0.5 text-[11px] text-[#8E8CA8]">${subtitle}</p>
+                <p class="mt-0.5 text-xs text-[#8E8CA8]">${subtitle}</p>
             </div>
         </div>${badgeHtml(item)}
     </div>`;
@@ -141,14 +141,14 @@ function renderList() {
         [['Prioritas Tinggi', 'Tinggi'], ['Prioritas Sedang', 'Sedang'], ['Prioritas Rendah', 'Rendah'], ['Selesai', null]].forEach(([label, priority]) => {
             const items = sortTaskItems(filtered.filter(item => priority === null ? item.done : !item.done && item.priority === priority));
             if (!items.length) return;
-            html += `<section><div class="flex justify-between border-b border-[#EFEFFB] pb-2"><span class="text-xs font-bold text-[#39308E]">${label}</span><span class="text-[11px] text-[#8E8CA8]">${items.length} tugas</span></div><div class="divide-y divide-[#F4F3FC]">${items.map(item => renderTodoItem(item, true)).join('')}</div></section>`;
+            html += `<section><div class="flex justify-between border-b border-[#EFEFFB] pb-2"><span class="text-xs font-semibold text-[#39308E]">${label}</span><span class="text-xs text-[#8E8CA8]">${items.length} tugas</span></div><div class="divide-y divide-[#F4F3FC]">${items.map(item => renderTodoItem(item, true)).join('')}</div></section>`;
         });
     } else {
         [...new Set(filtered.map(item => item.matkul))].forEach(course => {
             const items = currentMainTab === 'tasks'
                 ? sortTaskItems(filtered.filter(item => item.matkul === course))
                 : filtered.filter(item => item.matkul === course);
-            html += `<section><div class="flex justify-between border-b border-[#EFEFFB] pb-2"><span class="text-xs font-bold text-[#39308E]">${escapeHtml(course)}</span><span class="text-[11px] text-[#8E8CA8]">${matkulSks[course] || 0} SKS · ${items.length} item</span></div><div class="divide-y divide-[#F4F3FC]">${items.map(item => renderTodoItem(item, false)).join('')}</div></section>`;
+            html += `<section><div class="flex justify-between border-b border-[#EFEFFB] pb-2"><span class="text-xs font-bold text-[#39308E]">${escapeHtml(course)}</span><span class="text-xs text-[#8E8CA8]">${matkulSks[course] || 0} SKS · ${items.length} item</span></div><div class="divide-y divide-[#F4F3FC]">${items.map(item => renderTodoItem(item, false)).join('')}</div></section>`;
         });
     }
     container.innerHTML = html || '<p class="text-xs text-[#8E8CA8]">Belum ada aktivitas pada kategori ini.</p>';
@@ -179,8 +179,8 @@ function selectFormJenis(type) {
     const isTasks = type === 'Tasks';
     document.getElementById('input-jenis').value = isTasks ? 'task' : 'study';
     document.getElementById('form-card-title').textContent = isTasks ? 'Tambah tugas' : 'Tambah aktivitas belajar';
-    setButton(document.getElementById('btn-jenis-tasks'), isTasks, 'rounded-lg bg-[#39308E] px-4 py-1.5 text-xs font-semibold text-white', 'rounded-lg bg-[#EFEFFB] px-4 py-1.5 text-xs font-semibold text-[#39308E]');
-    setButton(document.getElementById('btn-jenis-study'), !isTasks, 'rounded-lg bg-[#39308E] px-4 py-1.5 text-xs font-semibold text-white', 'rounded-lg bg-[#EFEFFB] px-4 py-1.5 text-xs font-semibold text-[#39308E]');
+    setButton(document.getElementById('btn-jenis-tasks'), isTasks, 'rounded-lg bg-[#39308E] px-3 py-2 text-xs font-semibold text-white', 'rounded-lg bg-[#EFEFFB] px-3 py-2 text-xs font-semibold text-[#39308E]');
+    setButton(document.getElementById('btn-jenis-study'), !isTasks, 'rounded-lg bg-[#39308E] px-3 py-2 text-xs font-semibold text-white', 'rounded-lg bg-[#EFEFFB] px-3 py-2 text-xs font-semibold text-[#39308E]');
     document.getElementById('form-prioritas-wrapper').classList.toggle('hidden', !isTasks);
     document.getElementById('form-study-note').classList.toggle('hidden', isTasks);
 }
@@ -188,8 +188,8 @@ function selectFormPrioritas(priority) {
     document.getElementById('input-prioritas').value = priority;
     document.querySelectorAll('.prio-btn').forEach(button => {
         button.className = button.dataset.prio === priority
-            ? 'prio-btn rounded-lg bg-[#39308E] px-3.5 py-1.5 text-xs font-semibold text-white'
-            : 'prio-btn rounded-lg bg-[#EFEFFB] px-3.5 py-1.5 text-xs font-semibold text-[#39308E]';
+            ? 'prio-btn rounded-lg bg-[#39308E] px-2 py-2 text-xs font-semibold text-white'
+            : 'prio-btn rounded-lg bg-[#EFEFFB] px-2 py-2 text-xs font-semibold text-[#39308E]';
     });
 }
 document.addEventListener('DOMContentLoaded', renderList);
