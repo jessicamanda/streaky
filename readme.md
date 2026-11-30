@@ -50,7 +50,7 @@ git clone https://github.com/jessicamanda/streaky.git
 
 ### 5. Konfigurasi Koneksi Database
 1. Buka folder proyek di editor kode (VS Code, Sublime Text, dll.).
-2. Buka file konfigurasi database (misal: `config/koneksi.php`). Jika hanya tersedia file contoh (`config/koneksi.example.php`), salin dan ubah namanya menjadi `koneksi.php`.
+2. Buka file konfigurasi database (misal: `config/connection.php`). Jika hanya tersedia file contoh (`config/koneksi.example.php`), salin dan ubah namanya menjadi `connection.php`.
 3. Pastikan pengaturan koneksi sesuai dengan konfigurasi bawaan XAMPP:
 
 $host = "localhost";
