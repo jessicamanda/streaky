@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id" dir="ltr" data-color-theme="Blue_Theme" class="light selected" data-layout="vertical" data-boxed-layout="boxed" data-card="shadow">
 <head>
-    <?php require __DIR__ . '/../partials/head.php'; ?>
+    <?php include('./partials/head.php') ?>
     <title>Masuk - Streaky</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
@@ -12,11 +12,10 @@
                 <div class="flex flex-col items-center text-center">
                     <img src="assets/images/logo-streaky.png" alt="Logo Streaky" class="h-20 w-20">
                     <h1 class="text-[24px] leading-tight font-bold tracking-tight text-[#39308E]">Streaky</h1>
-                    <p class="mt-0.5 text-[12px] text-[#7C7998]">Keep the Streak, Level Up</p>
+                    <p class="mt-0.5 text-xs text-[#7C7998]">Keep the Streak, Level Up</p>
                 </div>
                 <?php
-                require __DIR__ . '/../partials/route-guard.php';
-
+                include('./partials/route-guard.php');
                 $flashError = $flashError ?? null;
                 $flashSuccess = $flashSuccess ?? null;
                 ?>
@@ -44,13 +43,13 @@
                             class="w-full rounded-[10px] border border-[#D4D2EA] bg-white px-3.5 py-2.5 text-[13px] text-[#1E1B3A]">
                     </div>
                     <button type="submit" class="w-full cursor-pointer rounded-[10px] bg-[#39308E] py-2.5 text-[13px] font-semibold text-white">Masuk</button>
-                    <p class="mt-5 text-center text-[12px] text-[#6E6B8A]">Belum punya akun?
+                    <p class="mt-5 text-center text-xs text-[#6E6B8A]">Belum punya akun?
                         <a href="<?= e(app_url('register')) ?>" class="font-semibold text-[#39308E] hover:underline">Daftar</a>
                     </p>
                 </form>
             </div>
         </div>
     </main>
-    <?php require __DIR__ . '/../partials/scripts.php'; ?>
+    <?php include('./partials/scripts.php') ?>
 </body>
 </html>
