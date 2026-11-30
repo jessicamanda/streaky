@@ -2,7 +2,7 @@
 <html lang="id" dir="ltr" data-color-theme="Blue_Theme" class="light selected" data-layout="vertical" data-boxed-layout="boxed" data-card="shadow">
 
 <head>
-    <?php require __DIR__ . '/../partials/head.php'; ?>
+    <?php include('./partials/head.php'); ?>
     <title>Daftar - Streaky</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
@@ -17,7 +17,7 @@
                     <p class="mt-0.5 text-[11.5px] text-[#7C7998]">Buat akunmu</p>
                 </div>
                 <?php
-                require __DIR__ . '/../partials/route-guard.php';
+                include('./partials/route-guard.php');
 
                 $flashError = $flashError ?? null;
                 $flashSuccess = $flashSuccess ?? null;
@@ -53,14 +53,14 @@
                             class="w-full rounded-[10px] border border-[#D4D2EA] bg-white px-3.5 py-2.5 text-[13px] text-[#1E1B3A]">
                     </div>
                     <button type="submit" class="w-full cursor-pointer rounded-[10px] bg-[#39308E] py-2.5 text-[13px] font-semibold text-white">Daftar</button>
-                    <p class="mt-5 text-center text-[12px] text-[#6E6B8A]">Sudah punya akun?
+                    <p class="mt-5 text-center text-xs text-[#6E6B8A]">Sudah punya akun?
                         <a href="<?= e(app_url('login')) ?>" class="font-semibold text-[#39308E] hover:underline">Masuk</a>
                     </p>
                 </form>
             </div>
         </div>
     </main>
-    <?php require __DIR__ . '/../partials/scripts.php'; ?>
+    <?php include('./partials/scripts.php'); ?>
 </body>
 
 </html>
