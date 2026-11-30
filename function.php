@@ -339,31 +339,59 @@ function indonesian_date($value, $withTime = false)
 
 function streak_metrics($items)
 {
-    $dates = [];
+    $activityDates = [];
+    $missedTaskDates = [];
+    $today = (new DateTimeImmutable('today'))->format('Y-m-d');
+
     foreach ($items as $item) {
-        if (!empty($item['completed_at'])) {
-            $dates[substr($item['completed_at'], 0, 10)] = true;
+        $type = (string) ($item['type'] ?? '');
+        $completedDate = !empty($item['completed_at'])
+            ? substr($item['completed_at'], 0, 10)
+            : null;
+        if (
+            in_array($type, ['task', 'study'], true)
+            && $completedDate !== null
+            && $completedDate <= $today
+        ) {
+            $activityDates[$completedDate] = true;
+        }
+
+        if ($type === 'task' && !empty($item['deadline'])) {
+            $dueDate = substr($item['deadline'], 0, 10);
+            if ($dueDate < $today && ($completedDate === null || $completedDate > $dueDate)) {
+                $missedTaskDates[$dueDate] = true;
+            }
         }
     }
-    $dates = array_keys($dates);
+
+    $dates = array_values(array_unique(array_merge(
+        array_keys($activityDates),
+        array_keys($missedTaskDates)
+    )));
     sort($dates);
-    $dateSet = array_fill_keys($dates, true);
 
     $best = 0;
     $run = 0;
-    $previous = null;
     foreach ($dates as $date) {
-        $timestamp = strtotime($date);
-        $run = $previous !== null && $timestamp - strtotime($previous) === 86400 ? $run + 1 : 1;
+        if (isset($missedTaskDates[$date])) {
+            $run = 0;
+        } elseif (isset($activityDates[$date])) {
+            $run++;
+        }
         $best = max($best, $run);
-        $previous = $date;
     }
 
     $current = 0;
-    $today = new DateTimeImmutable('today');
-    while (isset($dateSet[$today->format('Y-m-d')])) {
-        $current++;
-        $today = $today->modify('-1 day');
+    foreach (array_reverse($dates) as $date) {
+        if (isset($missedTaskDates[$date])) {
+            break;
+        }
+        if (isset($activityDates[$date])) {
+            $current++;
+        }
     }
+
+    $dates = array_keys($activityDates);
+    sort($dates);
     return ['current' => $current, 'best' => $best, 'dates' => $dates];
 }
