@@ -13,7 +13,7 @@ $schema = [
         name VARCHAR(120) NOT NULL,
         email VARCHAR(190) NOT NULL UNIQUE,
         password VARCHAR(255) NOT NULL,
-        program_studi VARCHAR(190) NOT NULL DEFAULT '',
+        prodi VARCHAR(190) NOT NULL DEFAULT '',
         semester VARCHAR(120) NOT NULL DEFAULT '',
         avatar_path VARCHAR(255) DEFAULT NULL,
         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
