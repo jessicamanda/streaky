@@ -9,7 +9,12 @@ usort($completed, static function ($a, $b) {
     return strcmp($b['completed_at'], $a['completed_at']);
 });
 $lastActivity = $completed[0]['completed_at'] ?? null;
-$completedDates = array_fill_keys($streak['dates'], true);
+$completedDates = [];
+foreach ($todoItems ?? [] as $todo) {
+    if (!empty($todo['completed_at'])) {
+        $completedDates[substr($todo['completed_at'], 0, 10)] = true;
+    }
+}
 $streakActiveToday = isset($completedDates[date('Y-m-d')]);
 $hasCompletedActivityToday = $streakActiveToday;
 ?>

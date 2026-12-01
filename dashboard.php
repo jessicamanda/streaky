@@ -19,6 +19,12 @@ $monthTodos = array_values(array_filter($activeTodos, static function ($todo) us
 }));
 $recentTodos = array_slice($activeTodos, 0, 5);
 $streak = streak_metrics($todoItems ?? []);
+$completedDates = [];
+foreach ($todoItems ?? [] as $todo) {
+    if (!empty($todo['completed_at'])) {
+        $completedDates[substr($todo['completed_at'], 0, 10)] = true;
+    }
+}
 $streakActiveToday = isset($completedDates[date('Y-m-d')]);
 $hasCompletedActivityToday = $streakActiveToday;
 
