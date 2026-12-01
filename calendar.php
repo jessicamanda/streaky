@@ -82,12 +82,12 @@ $nextMonth = $calendarMonth->modify('+1 month')->format('Y-m');
                     <label for="agenda-date" class="mt-3 block text-xs font-medium text-dark">Tanggal / deadline</label>
                     <input id="agenda-date" name="deadline" type="date" value="<?= e($selectedDate) ?>" class="form-control mt-1 h-9 w-full rounded-lg border border-border px-3 text-xs text-dark">
                     <label class="mt-3 block text-xs font-medium text-dark">Jenis aktivitas</label>
-                    <div class="mt-1">
-                        <button type="button" class="activity-option rounded-lg bg-[#312e81] px-3 py-2 text-xs font-semibold text-white" data-value="task">Tugas</button>
-                        <button type="button" class="activity-option rounded-lg bg-[#EDEDFC] px-3 py-2 text-xs font-semibold text-[#39308E]" data-value="study">Study</button>
+                    <div class="mt-1 flex flex-wrap gap-2">
+                        <button type="button" class="activity-option rounded-lg bg-[#312e81] px-3 py-2 text-xs font-semibold text-white" data-value="task" aria-pressed="true">Tugas</button>
+                        <button type="button" class="activity-option rounded-lg bg-[#EDEDFC] px-3 py-2 text-xs font-semibold text-[#39308E]" data-value="study" aria-pressed="false">Study</button>
                     </div>
                     <label class="mt-3 block text-xs font-medium text-dark">Prioritas</label>
-                    <div class="mt-1">
+                    <div class="mt-1 flex flex-wrap gap-2">
                         <?php foreach (['Tinggi', 'Sedang', 'Rendah'] as $priority): ?>
                             <button type="button" class="priority-option rounded-lg px-2 py-2 text-xs font-semibold <?= $priority === 'Sedang' ? 'bg-[#312e81] text-white' : 'bg-[#EDEDFC] text-dark' ?>" data-value="<?= e($priority) ?>"><?= e($priority) ?></button>
                         <?php endforeach; ?>
@@ -160,10 +160,23 @@ $nextMonth = $calendarMonth->modify('+1 month')->format('Y-m');
             var target = button.classList.contains('activity-option') ? 'agenda-type' : 'agenda-priority';
             document.getElementById(target).value = button.dataset.value;
             document.querySelectorAll(group).forEach(function(item) {
-                item.classList.remove('bg-[#312e81]', 'text-white', 'font-semibold');
-                item.classList.add('border');
+                item.classList.remove('bg-[#312e81]', 'text-white');
+                item.classList.add('bg-[#EDEDFC]', 'font-semibold');
+                if (item.classList.contains('activity-option')) {
+                    item.classList.remove('text-[#39308E]');
+                    item.classList.add('text-[#39308E]');
+                } else {
+                    item.classList.remove('text-dark');
+                    item.classList.add('text-dark');
+                }
+                item.setAttribute('aria-pressed', 'false');
             });
             button.classList.add('bg-[#312e81]', 'text-white', 'font-semibold');
+            button.classList.remove('bg-[#EDEDFC]', 'text-dark');
+            if (button.classList.contains('activity-option')) {
+                button.classList.remove('text-[#39308E]');
+            }
+            button.setAttribute('aria-pressed', 'true');
         });
     });
 </script>
