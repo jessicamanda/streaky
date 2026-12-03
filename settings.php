@@ -47,7 +47,7 @@ $courseColors = ['#148278', '#22a35a', '#718096', '#8b45e8', '#e32636', '#83c719
             </select>
             <div class="mb-3 rounded-lg border border-[#e5e5f0] bg-[#fafaff] p-3">
                 <h3 class="text-xs font-semibold text-[#302d45]">Pengingat harian</h3>
-                <p class="mt-1 mb-2 text-[11px] leading-relaxed text-[#77758d]">Email dikirim ke alamat akun. Notifikasi browser tampil saat Streaky terbuka dan izin browser diberikan.</p>
+                <p class="mt-1 mb-2 text-[11px] leading-relaxed text-[#77758d]">Notifikasi browser tampil saat Streaky terbuka dan izin browser diberikan.</p>
                 <label for="reminder-enabled" class="mb-2 flex items-center gap-2 text-xs text-[#302d45]">
                     <input id="reminder-enabled" name="reminder_enabled" type="checkbox" value="1" <?= !empty($user['reminder_enabled']) ? 'checked' : '' ?> class="rounded border-[#d4d2ea]">
                     Aktifkan pengingat
