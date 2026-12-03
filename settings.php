@@ -45,6 +45,18 @@ $courseColors = ['#148278', '#22a35a', '#718096', '#8b45e8', '#e32636', '#83c719
                     <option value="<?= e($user['semester'] ?? '') ?>" selected><?= e($user['semester'] ?? '') ?></option>
                 <?php endif; ?>
             </select>
+            <div class="mb-3 rounded-lg border border-[#e5e5f0] bg-[#fafaff] p-3">
+                <h3 class="text-xs font-semibold text-[#302d45]">Pengingat harian</h3>
+                <p class="mt-1 mb-2 text-[11px] leading-relaxed text-[#77758d]">Email dikirim ke alamat akun. Notifikasi browser tampil saat Streaky terbuka dan izin browser diberikan.</p>
+                <label for="reminder-enabled" class="mb-2 flex items-center gap-2 text-xs text-[#302d45]">
+                    <input id="reminder-enabled" name="reminder_enabled" type="checkbox" value="1" <?= !empty($user['reminder_enabled']) ? 'checked' : '' ?> class="rounded border-[#d4d2ea]">
+                    Aktifkan pengingat
+                </label>
+                <label for="reminder-time" class="mb-1 block text-xs font-semibold text-[#302d45]">Jam pengingat</label>
+                <input id="reminder-time" name="reminder_time" type="time" value="<?= e($user['reminder_time'] ?? '') ?>" class="mb-2 h-8 w-full rounded-lg border border-[#d4d2ea] bg-white px-2.5 text-xs">
+                <button id="enable-browser-notifications" type="button" class="text-xs font-semibold text-[#39308e]">Izinkan notifikasi browser</button>
+                <p id="browser-notification-status" class="mt-1 text-[11px] text-[#77758d]" aria-live="polite"></p>
+            </div>
             <button type="submit" class="h-8 w-full rounded-md bg-[#39308e] text-xs font-semibold text-white">Simpan perubahan</button>
         </section>
         <section class="rounded-xl border border-[#e5e5f0] bg-white p-4">
@@ -111,7 +123,32 @@ document.addEventListener('DOMContentLoaded', function () {
     const template = document.getElementById('settings-course-template');
     const addButton = document.getElementById('settings-add-course');
     const totalSks = document.getElementById('settings-total-sks');
+    const reminderToggle = document.getElementById('reminder-enabled');
+    const reminderTime = document.getElementById('reminder-time');
+    const notificationButton = document.getElementById('enable-browser-notifications');
+    const notificationStatus = document.getElementById('browser-notification-status');
     const colors = <?= json_encode($courseColors) ?>;
+    function updateReminderRequirement() {
+        reminderTime.required = reminderToggle.checked;
+    }
+    reminderToggle.addEventListener('change', updateReminderRequirement);
+    updateReminderRequirement();
+    if (!('Notification' in window)) {
+        notificationStatus.textContent = 'Browser ini tidak mendukung notifikasi.';
+        notificationButton.disabled = true;
+    } else {
+        notificationStatus.textContent = Notification.permission === 'granted'
+            ? 'Notifikasi browser sudah diizinkan.'
+            : Notification.permission === 'denied'
+                ? 'Notifikasi diblokir. Ubah izin situs melalui pengaturan browser.'
+                : 'Izin browser diperlukan agar notifikasi dapat ditampilkan.';
+        notificationButton.addEventListener('click', async function () {
+            const permission = await Notification.requestPermission();
+            notificationStatus.textContent = permission === 'granted'
+                ? 'Notifikasi browser sudah diizinkan.'
+                : 'Izin notifikasi belum diberikan.';
+        });
+    }
     function refreshRow(row) {
         const name = row.querySelector('[data-course-name]').value.trim();
         const sks = Number(row.querySelector('[data-course-sks]').value) || 0;
