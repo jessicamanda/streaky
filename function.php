@@ -183,9 +183,25 @@ function handle_request($con)
         $courses = $_POST['matkul'] ?? [];
 
         if ($action === 'save_settings') {
+            $reminderEnabled = isset($_POST['reminder_enabled']) && $_POST['reminder_enabled'] === '1';
+            $reminderTime = trim((string) ($_POST['reminder_time'] ?? ''));
             if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $program === '' || $semester === '') {
                 set_flash('error', 'Lengkapi nama, email, program studi, dan semester dengan benar.');
                 redirect_to('settings');
+            }
+            if ($reminderEnabled && $reminderTime === '') {
+                set_flash('error', 'Pilih jam pengingat harian.');
+                redirect_to('settings');
+            }
+            if ($reminderTime !== '') {
+                $parsedReminderTime = DateTime::createFromFormat('!H:i', $reminderTime);
+                if (!$parsedReminderTime || $parsedReminderTime->format('H:i') !== $reminderTime) {
+                    set_flash('error', 'Jam pengingat tidak valid.');
+                    redirect_to('settings');
+                }
+                $reminderTime .= ':00';
+            } else {
+                $reminderTime = null;
             }
             $avatarPath = null;
             if (!empty($_FILES['avatar']) && $_FILES['avatar']['error'] !== UPLOAD_ERR_NO_FILE) {
@@ -211,11 +227,11 @@ function handle_request($con)
             mysqli_begin_transaction($con);
             try {
                 if ($avatarPath !== null) {
-                    $update = mysqli_prepare($con, 'UPDATE users SET name = ?, email = ?, prodi = ?, semester = ?, avatar_path = ? WHERE id = ?');
-                    mysqli_stmt_bind_param($update, 'sssssi', $name, $email, $program, $semester, $avatarPath, $userId);
+                    $update = mysqli_prepare($con, 'UPDATE users SET name = ?, email = ?, prodi = ?, semester = ?, avatar_path = ?, reminder_time = ?, reminder_enabled = ? WHERE id = ?');
+                    mysqli_stmt_bind_param($update, 'ssssssii', $name, $email, $program, $semester, $avatarPath, $reminderTime, $reminderEnabled, $userId);
                 } else {
-                    $update = mysqli_prepare($con, 'UPDATE users SET name = ?, email = ?, prodi = ?, semester = ? WHERE id = ?');
-                    mysqli_stmt_bind_param($update, 'ssssi', $name, $email, $program, $semester, $userId);
+                    $update = mysqli_prepare($con, 'UPDATE users SET name = ?, email = ?, prodi = ?, semester = ?, reminder_time = ?, reminder_enabled = ? WHERE id = ?');
+                    mysqli_stmt_bind_param($update, 'sssssii', $name, $email, $program, $semester, $reminderTime, $reminderEnabled, $userId);
                 }
                 mysqli_stmt_execute($update);
                 mysqli_stmt_close($update);
