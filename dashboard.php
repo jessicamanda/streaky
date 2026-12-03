@@ -33,6 +33,15 @@ $hasCompletedActivityToday = $streakActiveToday;
     <h1 class="text-[22px] sm:text-2xl font-bold tracking-tight text-[#1E1B3A]">Halo, <?= e($user['name'] ?? '') ?></h1>
     <p class="text-sm text-bodytext dark:text-darklink"><?= e(indonesian_date('today')) ?></p>
 </div>
+<?php if (!empty($user['reminder_enabled']) && !empty($user['reminder_time'])): ?>
+    <div id="dashboard-reminder" role="status" class="mb-4 hidden items-center justify-between gap-3 rounded-xl border border-[#c7c9e8] bg-white p-4 text-[#312e81] shadow-sm">
+        <div>
+            <p class="text-sm font-bold">Waktunya cek aktivitasmu!</p>
+            <p class="mt-1 text-xs">Jangan lupa cek tugas dan jaga streak harian di Streaky.</p>
+        </div>
+        <a href="<?= e(app_url('todo-list')) ?>" class="shrink-0 rounded-md bg-[#39308e] px-3 py-2 text-xs font-semibold text-white">Lihat tugas</a>
+    </div>
+<?php endif; ?>
 <div class="grid grid-cols-12 gap-6">
     <div class="col-span-12">
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
