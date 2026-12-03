@@ -148,6 +148,61 @@ if ($page === '404') {
             }, <?= max(1, ((new DateTimeImmutable('tomorrow'))->getTimestamp() - time()) * 1000 + 1000) ?>);
         </script>
     <?php endif; ?>
+    <?php if (!empty($user['reminder_enabled']) && !empty($user['reminder_time'])): ?>
+        <script>
+            (function () {
+                const reminderTime = <?= json_encode(substr((string) $user['reminder_time'], 0, 5)) ?>;
+                function getJakartaParts() {
+                    const parts = new Intl.DateTimeFormat('en-GB', {
+                        timeZone: 'Asia/Jakarta',
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hourCycle: 'h23'
+                    }).formatToParts(new Date());
+                    return Object.fromEntries(parts.map(function (part) {
+                        return [part.type, part.value];
+                    }));
+                }
+                function checkReminder() {
+                    const parts = getJakartaParts();
+                    const today = `${parts.year}-${parts.month}-${parts.day}`;
+                    if (`${parts.hour}:${parts.minute}` < reminderTime) return;
+                    const dashboardReminder = document.getElementById('dashboard-reminder');
+                    if (dashboardReminder) {
+                        const dismissedKey = `streaky-reminder-dismissed-${today}-${reminderTime}`;
+                        if (!localStorage.getItem(dismissedKey)) {
+                            dashboardReminder.classList.remove('hidden');
+                            dashboardReminder.classList.add('flex');
+                        }
+                    }
+                    const notificationKey = `streaky-browser-reminder-v2-${today}-${reminderTime}`;
+                    if (
+                        'Notification' in window
+                        && Notification.permission === 'granted'
+                        && !localStorage.getItem(notificationKey)
+                    ) {
+                        new Notification('Waktunya cek aktivitasmu!', {
+                            body: 'Jangan lupa cek tugas dan jaga streak harian di Streaky.'
+                        });
+                        localStorage.setItem(notificationKey, 'sent');
+                    }
+                }
+                checkReminder();
+                window.setInterval(checkReminder, 15000);
+                const dashboardReminder = document.getElementById('dashboard-reminder');
+                if (dashboardReminder) {
+                    dashboardReminder.querySelector('a').addEventListener('click', function () {
+                        const parts = getJakartaParts();
+                        const today = `${parts.year}-${parts.month}-${parts.day}`;
+                        localStorage.setItem(`streaky-reminder-dismissed-${today}-${reminderTime}`, 'dismissed');
+                    });
+                }
+            })();
+        </script>
+    <?php endif; ?>
 </body>
 <style>
     .text-dark {
