@@ -16,6 +16,9 @@ $schema = [
         prodi VARCHAR(190) NOT NULL DEFAULT '',
         semester VARCHAR(120) NOT NULL DEFAULT '',
         avatar_path VARCHAR(255) DEFAULT NULL,
+        reminder_time TIME DEFAULT NULL,
+        reminder_enabled TINYINT(1) NOT NULL DEFAULT 0,
+        reminder_sent_on DATE DEFAULT NULL,
         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
     "CREATE TABLE IF NOT EXISTS courses (
@@ -47,4 +50,21 @@ $schema = [
 
 foreach ($schema as $statement) {
     mysqli_query($con, $statement);
+}
+
+$userColumns = [];
+$columnResult = mysqli_query($con, 'SHOW COLUMNS FROM users');
+while ($column = mysqli_fetch_assoc($columnResult)) {
+    $userColumns[$column['Field']] = true;
+}
+
+$userMigrations = [
+    'reminder_time' => 'ALTER TABLE users ADD COLUMN reminder_time TIME DEFAULT NULL',
+    'reminder_enabled' => 'ALTER TABLE users ADD COLUMN reminder_enabled TINYINT(1) NOT NULL DEFAULT 0',
+    'reminder_sent_on' => 'ALTER TABLE users ADD COLUMN reminder_sent_on DATE DEFAULT NULL',
+];
+foreach ($userMigrations as $columnName => $statement) {
+    if (!isset($userColumns[$columnName])) {
+        mysqli_query($con, $statement);
+    }
 }
